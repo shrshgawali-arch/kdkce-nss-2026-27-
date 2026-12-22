@@ -850,51 +850,7 @@
       tx.oncomplete = renderGallery;
     }
 
-    function exportDBJSON() {
-      const data = { session: '2026-2027', volunteers, activities };
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-      a.download = 'KDKCE_NSS_2026_FINAL_DB.json';
-      a.click();
-    }
-
-    function importDBJSON(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (Array.isArray(parsed.volunteers)) volunteers = parsed.volunteers;
-          if (Array.isArray(parsed.activities)) activities = parsed.activities;
-          if (db) {
-            const tx = db.transaction(['volunteers', 'activities'], 'readwrite');
-            tx.objectStore('volunteers').clear();
-            tx.objectStore('activities').clear();
-            volunteers.forEach(v => tx.objectStore('volunteers').put(v));
-            activities.forEach(a => tx.objectStore('activities').put(a));
-          }
-          renderAll();
-          alert('Database imported successfully!');
-        } catch { alert('Invalid JSON file.'); }
-      };
-      reader.readAsText(file);
-    }
-
-    function resetDatabase() {
-      if (!confirm('Reset database to default 242 volunteers and 17 activities?')) return;
-      volunteers = [...DEFAULT_VOLUNTEERS];
-      activities = [...DEFAULT_ACTIVITIES];
-      if (db) {
-        const tx = db.transaction(['volunteers', 'activities'], 'readwrite');
-        tx.objectStore('volunteers').clear();
-        tx.objectStore('activities').clear();
-        volunteers.forEach(v => tx.objectStore('volunteers').put(v));
-        activities.forEach(a => tx.objectStore('activities').put(a));
-      }
-      renderAll();
-    }
-
+   
     function renderAll() {
       document.getElementById('hero-vol-count').textContent = volunteers.length;
       document.getElementById('hero-act-count').textContent = activities.length;
