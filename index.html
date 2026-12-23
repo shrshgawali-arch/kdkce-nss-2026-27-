@@ -814,35 +814,7 @@
       a.click();
     }
 
-    document.getElementById('photo-upload-input').addEventListener('change', (e) => {
-      if (!db) return alert('IndexedDB unavailable. Open with VS Code Live Server.');
-      const files = Array.from(e.target.files);
-      const tx = db.transaction('photos', 'readwrite');
-      files.forEach(file => tx.objectStore('photos').add({ name: file.name, blob: file, createdAt: Date.now() }));
-      tx.oncomplete = renderGallery;
-      e.target.value = '';
-    });
-
-    function renderGallery() {
-      if (!db) return;
-      const req = db.transaction('photos', 'readonly').objectStore('photos').getAll();
-      req.onsuccess = () => {
-        const items = req.result || [];
-        document.getElementById('gallery-empty').classList.toggle('hidden', items.length > 0);
-        document.getElementById('gallery-grid').innerHTML = items.map(p => {
-          const url = URL.createObjectURL(p.blob);
-          return `
-            <div class="relative group rounded-xl overflow-hidden border border-slate-200 bg-white card-shadow">
-              <img src="${url}" alt="${p.name}" class="w-full h-44 object-cover" />
-              <div class="p-2 flex items-center justify-between text-xs text-slate-600">
-                <span class="truncate">${p.name}</span>
-                <button onclick="deletePhoto(${p.id})" class="text-[#dc2626] font-bold hover:underline ml-2">Delete</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-      };
-    }
+   
 
     function deletePhoto(id) {
       const tx = db.transaction('photos', 'readwrite');
